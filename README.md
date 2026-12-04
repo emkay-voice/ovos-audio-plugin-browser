@@ -104,4 +104,4 @@ site's CORS permission, while a Web Audio graph turns such a stream silent.
 
 ## License
 
-Apache-2.0
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
