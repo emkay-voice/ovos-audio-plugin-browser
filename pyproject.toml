@@ -32,6 +32,7 @@ test = ["pytest"]
 Homepage = "https://github.com/emkay-voice/ovos-audio-plugin-browser"
 Issues = "https://github.com/emkay-voice/ovos-audio-plugin-browser/issues"
 Emkay = "https://github.com/emkay-voice/emkay"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-audio-plugin-browser/main/icon.png"
 
 # ovos-audio's classic AudioService finds its backends here
 [project.entry-points."mycroft.plugin.audioservice"]
