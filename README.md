@@ -1,4 +1,4 @@
-# ovos-audio-plugin-browser
+# <img src='icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> ovos-audio-plugin-browser
 
 An [OpenVoiceOS](https://openvoiceos.org) audio backend that plays music,
 internet radio and podcasts in a **browser's `<audio>` element**, over the
@@ -55,6 +55,10 @@ pip install ovos-audio-plugin-browser
 ```
 
 - `duck_factor`: the music's volume while OVOS speaks or listens, 0..1.
+- `file`: whether the page can play `file://` tracks. A page can't open the
+  device's files by itself, so this is off, except where OVOS runs in the
+  page (Emkay, in Pyodide), which hands the page a track's bytes, or plays
+  it from a folder the page was given.
 - Without a `backends` entry of this type, one called `browser` is made, so
   installing the plugin is enough; set `default-backend` to make it the
   first choice.
@@ -139,4 +143,4 @@ site's CORS permission, while a Web Audio graph turns such a stream silent.
 
 ## License
 
-Apache-2.0
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
