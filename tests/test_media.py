@@ -157,3 +157,10 @@ def test_no_state_messages_of_its_own():
     page(bus, uri=URI, state="paused")
     b.stop()
     assert not [m for m in sent if m.msg_type.startswith("ovos.common_play.")]
+
+
+def test_file_tracks_where_ovos_runs_in_the_page():
+    """file:// only where the page can play it: in the page (Emkay) or when set."""
+    bus = FakeBus()
+    assert "file" not in BrowserMediaBackend({}, bus).supported_uris()
+    assert "file" in BrowserMediaBackend({"file": True}, bus).supported_uris()

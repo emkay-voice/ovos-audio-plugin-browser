@@ -20,6 +20,7 @@ page's own controls (or the phone's media keys) surfaces as well. The
 verbs only ask the page. The one exception is stop: the page says nothing
 once it has stopped, so `_stop` reports STOPPED itself.
 """
+import sys
 import time
 from typing import List, Optional
 
@@ -57,8 +58,14 @@ class BrowserMediaBackend(AudioPlayerBackend):
         self.bus.emit(Message(msg_type, data or {}))
 
     def supported_uris(self) -> List[str]:
-        # what <audio> fetches by itself; file:// is not reachable from a page
-        return ["http", "https", "blob", "data"]
+        # what <audio> fetches by itself. A file:// track is not reachable
+        # from a page, except where OVOS runs in the page itself (Emkay, in
+        # Pyodide): there the page plays it from a folder it was given, as
+        # with the classic player. "file" in the config says so elsewhere.
+        uris = ["http", "https", "blob", "data"]
+        if self.config.get("file", sys.platform == "emscripten"):
+            uris.append("file")
+        return uris
 
     # ------------------------------------------------------------- the verbs
     def load_track(self, uri: str, metadata: dict = None) -> bool:
