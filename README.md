@@ -71,7 +71,7 @@ For ovos-media the package has a second player,
 `ovos_audio_plugin_browser.media:BrowserMediaBackend`, registered as
 `ovos-media-audio-plugin-browser` (entry point `opm.media.audio`). It is a
 MediaBackend v2 plugin, so it needs ovos-plugin-manager 3 and an ovos-media
-that speaks v2 ([ovos-media#194](https://github.com/OpenVoiceOS/ovos-media/pull/194)).
+that speaks v2: ovos-media 4 or later.
 
 It speaks the same protocol to the page (below). ovos-media owns the
 playlist and every `ovos.common_play.*` state message. The player only
