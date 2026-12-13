@@ -141,6 +141,10 @@ site's CORS permission, while a Web Audio graph turns such a stream silent.
   which OPM marks as deprecated in favour of ovos-media. It is what OCP's
   legacy mode uses today. The ovos-media player is the one to move to.
 
+## Questions and ideas
+
+Ask, share an idea or show what you made in [Plugins & Voices](https://github.com/orgs/emkay-voice/discussions/categories/plugins-voices) in Emkay's discussions – reading needs no account. Something that doesn't work goes in this repo's [issues](https://github.com/emkay-voice/ovos-audio-plugin-browser/issues).
+
 ## License
 
 Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
