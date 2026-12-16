@@ -50,6 +50,9 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self.bus.on(SERVICE + "sync.status", self._on_player)
         self.bus.on(SERVICE + "current.media.status", self._on_media)
         self.bus.on(SERVICE + "get.meta", self._on_get_meta)
+        # ovos-media gives load_track() the address only: the title comes from
+        # OCP's status, as ovos-media-plugin-qt5 took it
+        self.bus.on("ovos.common_play.status.response", self._on_status)
 
     def supported_uris(self) -> List[str]:
         # what the screen fetches itself
@@ -80,6 +83,7 @@ class ScreenVideoBackend(VideoPlayerBackend):
         g["image"] = self.meta.get("image") or ""
         g["video_player_page"] = PAGES[1]
         self.gui.show_pages(PAGES, 1, override_idle=True, override_animations=True, remove_others=True)
+        self.bus.emit(Message("ovos.common_play.status"))
 
     def pause(self):
         if self._state in ("playing", "loading"):
@@ -112,6 +116,7 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self.bus.remove(SERVICE + "sync.status", self._on_player)
         self.bus.remove(SERVICE + "current.media.status", self._on_media)
         self.bus.remove(SERVICE + "get.meta", self._on_get_meta)
+        self.bus.remove("ovos.common_play.status.response", self._on_status)
         super().shutdown()
 
     # ---------------------------------------------------------- the observer
@@ -144,6 +149,20 @@ class ScreenVideoBackend(VideoPlayerBackend):
             self._state = "stopped"
             self.gui.release()
             self.report_track_end(uri=self._uri, error="invalid media")
+
+    def _on_status(self, message: Message):
+        """OCP's status while a video plays here: its title, artist and
+        picture, to the page and to the screen."""
+        if self._state == "stopped":
+            return
+        data = message.data or {}
+        meta = {k: data.get(k) for k in ("title", "artist", "image") if data.get(k)}
+        if not meta or all(self.meta.get(k) == v for k, v in meta.items()):
+            return
+        self.meta.update(meta)
+        for k, v in meta.items():
+            self.gui[k] = v
+        self._on_get_meta(message)
 
     def _on_get_meta(self, message: Message):
         if self._state == "stopped":

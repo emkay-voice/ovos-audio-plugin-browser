@@ -75,3 +75,13 @@ def test_media_the_screen_cannot_play_is_an_error():
 def test_supported_uris_and_found_by_ovos_media():
     _, b, _, _ = make()
     assert "https" in b.supported_uris() and "file" not in b.supported_uris()
+
+
+def test_the_title_comes_from_ocps_status_when_ovos_media_gives_none():
+    bus, b, sent, _ = make()
+    b.load_track(URI)
+    b.play()
+    assert of(sent, "ovos.common_play.status")
+    bus.emit(Message("ovos.common_play.status.response", {"title": "Big Buck Bunny", "artist": "Blender"}))
+    assert of(sent, SERVICE + "set.meta")[-1].data["title"] == "Big Buck Bunny"
+    assert b.gui["title"] == "Big Buck Bunny"
