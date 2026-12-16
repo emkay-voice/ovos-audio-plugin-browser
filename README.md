@@ -99,6 +99,25 @@ ovos-media loads it without configuration; to set it up by name:
 
 `enable_mpris: false`: MPRIS needs D-Bus, which a browser does not have.
 
+### Video: the screen
+
+A third player, `ovos-media-video-plugin-screen` (entry point `opm.media.video`), plays videos on the screen: the
+GUI client plays them, as mycroft-gui's media service does. It sends mycroft-gui's `gui.player.media.service.play`
+{track, mime}, pause, resume and stop, and puts up OCP's pages (Home, `OVOSVideoPlayer`, `PlaylistView`) with the
+video's title. The screen answers with `…sync.status` {state} and `…current.media.status` {status}, which become
+ovos-media's TRACK_START, PAUSED, RESUMED, END_OF_MEDIA and ERROR, and asks for the title with `…get.meta`.
+[ovos-gui-web](https://github.com/emkay-voice/ovos-gui-web) plays them in a `<video>`; so does mycroft-gui's own media
+service. It is the MediaBackend v2 heir of ovos-media-plugin-qt5's video player, which ovos-media 4 no longer loads.
+
+```json
+{
+  "media": {
+    "video_players": {"screen": {"module": "ovos-media-video-plugin-screen"}},
+    "preferred_video_services": ["screen"]
+  }
+}
+```
+
 ## The protocol
 
 To the page, one track at a time:

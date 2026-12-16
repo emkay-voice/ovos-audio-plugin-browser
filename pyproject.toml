@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-audio-plugin-browser"
-version = "0.2.2"
+version = "0.3.0"
 description = "OpenVoiceOS audio backend: plays music, radio and podcasts in a browser's <audio> element, over the messagebus"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "emkay-voice"}]
 maintainers = [{name = "Andreas Lorensen"}]
 requires-python = ">=3.10"
-keywords = ["ovos", "openvoiceos", "plugin", "audio", "audioservice", "ocp", "media", "ovos-media", "radio", "browser", "pyodide", "emkay"]
+keywords = ["ovos", "openvoiceos", "plugin", "audio", "audioservice", "ocp", "media", "ovos-media", "radio", "video", "browser", "pyodide", "emkay"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "License :: OSI Approved :: Apache Software License",
@@ -41,6 +41,10 @@ ovos_audio_browser = "ovos_audio_plugin_browser"
 # ... and ovos-media its audio players (MediaBackend v2, ovos-plugin-manager >= 3)
 [project.entry-points."opm.media.audio"]
 ovos-media-audio-plugin-browser = "ovos_audio_plugin_browser.media:BrowserMediaBackend"
+
+# ... and its video player: the screen (mycroft-gui's media service, or ovos-gui-web)
+[project.entry-points."opm.media.video"]
+ovos-media-video-plugin-screen = "ovos_audio_plugin_browser.video:ScreenVideoBackend"
 
 [tool.setuptools]
 packages = ["ovos_audio_plugin_browser"]
