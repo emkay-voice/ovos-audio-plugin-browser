@@ -5,7 +5,7 @@ emits:
   gui.player.media.service.pause:
     when: pauses the video on the screen's player
   gui.player.media.service.play:
-    when: start the current track (the template's load_track set it)
+    when: starts the current video on the screen's player
     data: '{mime, repeat, track}'
   gui.player.media.service.resume:
     when: resumes the video on the screen's player
@@ -13,10 +13,9 @@ emits:
     when: gives the screen's player the title and artist of what plays
     data: '{artist, image, title}'
   gui.player.media.service.stop:
-    when: 'ask the page to stop and report it: the page does not answer a stop, so this is the only place that sees
-      it'
+    when: stops the video on the screen's player
   ovos.common_play.status:
-    when: start the current track (the template's load_track set it)
+    when: asks OCP's status while a video plays here, for its title, artist and picture
 listens:
   gui.player.media.service.current.media.status:
     does: follows the screen's video player – ended, failed
@@ -25,8 +24,8 @@ listens:
   gui.player.media.service.sync.status:
     does: follows the screen's video player – playing, paused, stopped
   ovos.audio.browser.state:
-    does: 'what the page''s player did: started, paused, ended, failed, or just where it is now'
+    does: 'what the page''s player did: started, paused, ended, failed, or where it is now'
     data: uri, state (playing, paused, ended, error), position_ms, length_ms (0 for a live stream), error (a plain
       reason)
   ovos.common_play.status.response:
-    does: 'OCP''s status while a video plays here: its title, artist and picture, to the page and to the screen'
+    does: OCP's status while a video plays here – its title, artist and picture
