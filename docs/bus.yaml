@@ -14,6 +14,21 @@ emits:
     data: '{artist, image, title}'
   gui.player.media.service.stop:
     when: stops the video on the screen's player
+  ovos.audio.browser.pause:
+    when: has the page pause
+  ovos.audio.browser.play:
+    when: has the page play a track in its <audio> element
+    data: uri, position_ms
+  ovos.audio.browser.resume:
+    when: has the page resume
+  ovos.audio.browser.seek:
+    when: has the page jump to a place in the track
+    data: position_ms
+  ovos.audio.browser.stop:
+    when: has the page stop
+  ovos.audio.browser.volume:
+    when: sets the page player's volume
+    data: ducked (bool), factor (0..1)
   ovos.common_play.status:
     when: asks OCP's status while a video plays here, for its title, artist and picture
 listens:
