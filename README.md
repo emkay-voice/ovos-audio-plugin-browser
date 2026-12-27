@@ -118,6 +118,38 @@ service. It is the MediaBackend v2 heir of ovos-media-plugin-qt5's video player,
 }
 ```
 
+## Without the control panel
+
+The settings are in `~/.config/mycroft/mycroft.conf`, under `Audio` → `backends` → `browser`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `type` | not set | `"ovos_audio_browser"`, this plugin |
+| `active` | `true` | `false` turns it off |
+| `duck_factor` | `0.3` | The music's volume while OVOS speaks or listens, 0–1 |
+| `file` | not set | Whether the page can play `file://` tracks. Not set: only where OVOS runs in the page |
+
+For example, music that is turned further down:
+
+```json
+{
+  "Audio": {
+    "backends": {
+      "browser": {
+        "type": "ovos_audio_browser",
+        "active": true,
+        "duck_factor": 0.1
+      }
+    }
+  }
+}
+```
+
+If `mycroft.conf` already has a `Audio` part, put this inside it. Restart OpenVoiceOS afterwards.
+
+For ovos-media the same two settings, `duck_factor` and `file`, are under `media` → `audio_players` → `browser`
+([above](#ovos-media)).
+
 ## The protocol
 
 To the page, one track at a time:
