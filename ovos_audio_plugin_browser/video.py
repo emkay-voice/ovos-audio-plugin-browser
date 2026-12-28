@@ -18,6 +18,7 @@ As in media.py, the screen is the observer: what it says it did is reported
 to ovos-media (TRACK_START, PAUSED, RESUMED, END_OF_MEDIA, ERROR); the verbs
 only ask. A stop is reported here, since the screen does not answer one.
 """
+import time
 from typing import List, Optional
 
 from ovos_bus_client.apis.gui import GUIInterface
@@ -25,6 +26,8 @@ from ovos_bus_client.message import Message
 from ovos_plugin_manager.templates.media import PlaybackEvent, VideoPlayerBackend
 from ovos_utils.log import LOG
 from ovos_utils.ocp import OCP_ID, MediaState, PlayerState
+
+from .webplayer import SCHEME, unpack
 
 SERVICE = "gui.player.media.service."
 PAGES = ["Home", "OVOSVideoPlayer", "PlaylistView"]
@@ -46,7 +49,9 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self._uri: Optional[str] = None
         self._state = "stopped"     # stopped | loading | playing | paused
         self._started = False
+        self._seen, self._since = 0, None       # a page: seconds shown before, and since when
         self.gui = GUIInterface(OCP_ID, bus=self.bus)
+        self.page = GUIInterface(OCP_ID + ".webplayer", bus=self.bus)
         self.bus.on(SERVICE + "sync.status", self._on_player)
         self.bus.on(SERVICE + "current.media.status", self._on_media)
         self.bus.on(SERVICE + "get.meta", self._on_get_meta)
@@ -56,12 +61,15 @@ class ScreenVideoBackend(VideoPlayerBackend):
 
     def supported_uris(self) -> List[str]:
         # what the screen fetches itself
-        return ["http", "https", "blob", "data"]
+        return ["http", "https", "blob", "data", SCHEME]
 
     # ------------------------------------------------------------- the verbs
     def load_track(self, uri: str, metadata: dict = None) -> bool:
         if not uri:
             return False
+        if self._is_page and self._state != "stopped":        # the next channel takes over
+            self._hide_page()
+        self._seen, self._since = 0, None
         self._uri = uri
         self.meta = dict(metadata or {})
         self._state = "stopped"
@@ -71,6 +79,9 @@ class ScreenVideoBackend(VideoPlayerBackend):
     def play(self):
         if not self._uri:
             LOG.warning("screen video: nothing loaded to play")
+            return
+        if self._uri.startswith(f"{SCHEME}:"):
+            self._show_page()
             return
         self._state = "loading"
         self._started = False
@@ -85,12 +96,47 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self.gui.show_pages(PAGES, 1, override_idle=True, override_animations=True, remove_others=True)
         self.bus.emit(Message("ovos.common_play.status"))
 
+    # a station's own player: nobody tells us what it does, so what we asked for is what we report
+    def _show_page(self):
+        resumed, self._state = self._state == "paused", "playing"
+        address = unpack(self._uri).replace("{at}", str(int(self._seen)))
+        LOG.info(f"screen video: showing {address}")
+        self._since = time.monotonic()
+        self.page.show_url(address, override_idle=True)
+        self.report(PlaybackEvent.RESUMED if resumed else PlaybackEvent.TRACK_START, uri=self._uri)
+
+    def _hide_page(self):
+        if self._since is not None:
+            self._seen, self._since = self._seen + time.monotonic() - self._since, None
+            self.page.release()
+
+    @property
+    def _is_page(self):
+        return bool(self._uri) and self._uri.startswith(f"{SCHEME}:")
+
+    def lower_volume(self):
+        if self._is_page and self._state == "playing":        # it can't be turned down: it steps aside
+            self._hide_page()
+
+    def restore_volume(self):
+        if self._is_page and self._state == "playing" and self._since is None:
+            self._since = time.monotonic()
+            self.page.show_url(unpack(self._uri).replace("{at}", str(int(self._seen))), override_idle=True)
+
     def pause(self):
+        if self._is_page:
+            if self._state == "playing":
+                self._hide_page()
+                self._state = "paused"
+                self.report(PlaybackEvent.PAUSED, uri=self._uri)
+            return
         if self._state in ("playing", "loading"):
             self.bus.emit(Message(SERVICE + "pause"))
 
     def resume(self):
-        if self._state == "paused":
+        if self._state == "paused" and self._is_page:
+            self._show_page()
+        elif self._state == "paused":
             self.bus.emit(Message(SERVICE + "resume"))
 
     def _stop(self) -> bool:
@@ -98,6 +144,10 @@ class ScreenVideoBackend(VideoPlayerBackend):
             return False
         uri = self._uri
         self._state = "stopped"
+        if self._is_page:
+            self._hide_page()
+            self.report_track_end(uri=uri)
+            return True
         self.bus.emit(Message(SERVICE + "stop"))
         self.gui.release()
         self.report_track_end(uri=uri)
