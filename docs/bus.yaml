@@ -31,7 +31,16 @@ emits:
     data: ducked (bool), factor (0..1)
   ovos.common_play.status:
     when: asks OCP's status while a video plays here, for its title, artist and picture
+  ovos.webplayer.page.get:
+    when: 'a video is a page that a skill knows (`webplayer//tv/archive/space`): it starts, comes back after a pause, or the page there has lasted its time – what is to be shown?'
+    data: address, at (seconds seen so far)
 listens:
+  ovos.webplayer.page.get.response:
+    does: 'the skill''s answer: puts the page up, ends the video, or tells OCP that it failed'
+    data: 'html or url, skill_id (whose page it is), seconds (how long it lasts); or ended: true; or error'
+  ovos.webplayer.ended:
+    does: the skill says that its page is over – the video ends
+    data: address
   gui.player.media.service.current.media.status:
     does: follows the screen's video player – ended, failed
   gui.player.media.service.get.meta:

@@ -118,6 +118,33 @@ service. It is the MediaBackend v2 heir of ovos-media-plugin-qt5's video player,
 }
 ```
 
+### Video that is a web page
+
+Some stations only let others show them in their own player, which is a web page. For OCP that is still a video, with an
+address that starts with `webplayer//`, and the screen shows it. A media provider or a skill gives OCP a video at
+
+- `webplayer//https://…` – a page that is shown as it is. `{at}` in the address becomes the seconds seen so far, so it can go
+  on after a pause.
+- `webplayer//<anything else>`, such as `webplayer//tv/archive/space` – a page a skill knows. The screen asks on the bus each
+  time it needs one, and the skill answers:
+
+```
+ovos.webplayer.page.get           {address, at}
+ovos.webplayer.page.get.response  {html or url, skill_id, seconds}   a page. skill_id: whose it is, so taps on it go there.
+                                                                     seconds: how long it lasts, then the screen asks again
+                                  {ended: true}                      there is no more: OCP goes on with its next
+                                  {error: "…"}                       it can't be shown
+ovos.webplayer.ended              {address}                          from the skill, when it is over before that
+```
+
+Answer with `message.response(…)`, since the screen looks for its own question in the context, and within five seconds.
+
+"Pause", "resume", "next" and "stop" work as for any video. Nobody can hear from such a page what it does, so what the screen
+asked for is what it tells OCP. It can't be turned down either: when somebody talks to the assistant it leaves the screen, and
+comes back where it was.
+
+On a device without this screen, OCP says that it can't play it.
+
 ## Without the control panel
 
 The settings are in `~/.config/mycroft/mycroft.conf`, under `Audio` → `backends` → `browser`:
