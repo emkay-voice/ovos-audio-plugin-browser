@@ -73,7 +73,8 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self._close_page()                       # the next one takes over
         self._uri = uri
         if webplayer.is_page(uri):
-            self._page = Page(self.bus, webplayer.unpack(uri), self._page_started, lambda error: self._page_ended(uri, error))
+            self._page = Page(self.bus, webplayer.unpack(uri), self._page_started, lambda error: self._page_ended(uri, error),
+                              self._page_taken)
         self.meta = dict(metadata or {})
         self._state = "stopped"
         self._started = False
@@ -112,6 +113,9 @@ class ScreenVideoBackend(VideoPlayerBackend):
         self._page, self._state = None, "stopped"
         self.report_track_end(uri=uri, **({"error": error} if error else {}))
 
+    def _page_taken(self):
+        self.bus.emit(Message("ovos.common_play.stop"))
+
     def _close_page(self):
         page, self._page = self._page, None
         if page:
@@ -119,16 +123,16 @@ class ScreenVideoBackend(VideoPlayerBackend):
 
     def lower_volume(self):
         if self._page and self._state in ("loading", "playing"):       # it can't be turned down
-            self._page.hide()
+            self._page.aside()
 
     def restore_volume(self):
         if self._page and self._state in ("loading", "playing"):
-            self._page.show()
+            self._page.back()
 
     def pause(self):
         if self._page:
             if self._state in ("loading", "playing"):
-                self._page.hide()
+                self._page.pause()
                 self._state = "paused"
                 self.report(PlaybackEvent.PAUSED, uri=self._uri)
             return

@@ -132,16 +132,21 @@ address that starts with `webplayer//`, and the screen shows it. A media provide
 ovos.webplayer.page.get           {address, at}
 ovos.webplayer.page.get.response  {html or url, skill_id, seconds}   a page. skill_id: whose it is, so taps on it go there.
                                                                      seconds: how long it lasts, then the screen asks again
+                                  {elsewhere: true, skill_id}        the skill shows it on another screen: nothing here, but
+                                                                     "pause" and "stop" are about it
                                   {ended: true}                      there is no more: OCP goes on with its next
                                   {error: "…"}                       it can't be shown
-ovos.webplayer.ended              {address}                          from the skill, when it is over before that
+ovos.webplayer.ended              {address}                          from the skill: it is over before that
+ovos.webplayer.changed            {address}                          from the skill: ask again, there is another page for it
+ovos.webplayer.paused, .resumed, .closed   {address}                 to the skill
 ```
 
 Answer with `message.response(…)`, since the screen looks for its own question in the context, and within five seconds.
 
 "Pause", "resume", "next" and "stop" work as for any video. Nobody can hear from such a page what it does, so what the screen
 asked for is what it tells OCP. It can't be turned down either: when somebody talks to the assistant it leaves the screen, and
-comes back where it was.
+comes back where it was; the skill's own words are heard over it. Another skill's page is waited for, and one that keeps the
+screen, such as a game, stops the video.
 
 On a device without this screen, OCP says that it can't play it.
 

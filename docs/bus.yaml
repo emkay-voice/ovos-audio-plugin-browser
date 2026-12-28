@@ -34,13 +34,31 @@ emits:
   ovos.webplayer.page.get:
     when: 'a video is a page that a skill knows (`webplayer//tv/archive/space`): it starts, comes back after a pause, or the page there has lasted its time – what is to be shown?'
     data: address, at (seconds seen so far)
+  ovos.webplayer.paused:
+    when: such a page is paused, for the skill that knows it. Not when it only steps aside while somebody talks
+    data: address
+  ovos.webplayer.resumed:
+    when: the same – it goes on
+    data: address
+  ovos.webplayer.closed:
+    when: the same – it was stopped, or something else plays now
+    data: address
+  ovos.common_play.stop:
+    when: a video is a web page, and another skill has taken the screen for good (a game)
 listens:
   ovos.webplayer.page.get.response:
     does: 'the skill''s answer: puts the page up, ends the video, or tells OCP that it failed'
-    data: 'html or url, skill_id (whose page it is), seconds (how long it lasts); or ended: true; or error'
+    data: 'html or url, skill_id (whose page it is), seconds (how long it lasts); or elsewhere: true; or ended: true; or error'
   ovos.webplayer.ended:
     does: the skill says that its page is over – the video ends
     data: address
+  ovos.webplayer.changed:
+    does: the skill has another page for it now – asks for it
+    data: address
+  gui.page.show:
+    does: another skill shows a page – a video that is a web page steps aside until it is gone
+  speak:
+    does: 'words of the skill whose page it is are heard over the picture; also ovos.utterance.speak'
   gui.player.media.service.current.media.status:
     does: follows the screen's video player – ended, failed
   gui.player.media.service.get.meta:

@@ -208,3 +208,81 @@ def test_an_answer_that_comes_too_late(screen):
     screen.stop()
     screen.bus.emit(late[1].response({"url": "https://a.b/1"}))
     assert shown(screen) == ["off"]
+
+
+def page_from(b, who, keep):
+    b.bus.emit(Message("gui.page.show", {"__from": who, "__idle": keep}))
+
+
+def test_the_skills_own_words_are_heard_over_it(screen):
+    owner(screen, {"html": "<p>film", "skill_id": "tv.x"}, {"html": "<p>again", "skill_id": "tv.x"})
+    play(screen, OURS)
+    shown(screen)
+    screen.bus.emit(Message("ovos.utterance.speak", {"utterance": "Now: a film."}, {"skill_id": "tv.x"}))
+    screen.lower_volume()
+    screen.restore_volume()
+    assert not shown(screen)
+    screen.bus.emit(Message("speak", {"utterance": "It is noon."}, {"skill_id": "clock.x"}))
+    screen.lower_volume()
+    assert shown(screen) == ["off"]
+
+
+def test_another_skills_page_is_waited_for(screen):
+    play(screen, FILM)
+    screen.clock[0] += 5
+    shown(screen)
+    page_from(screen, "ovos.common_play", True)              # the player's own page is about us
+    assert not shown(screen)
+    page_from(screen, "weather", 25)
+    assert shown(screen) == ["off"] and Timer.all[-1].seconds == 25
+    screen.lower_volume()
+    screen.clock[0] += 5
+    screen.restore_volume()                                  # it has spoken, and its page is still there
+    assert not shown(screen) and Timer.all[-1].seconds == 20
+    screen.clock[0] += 20
+    Timer.fire()
+    assert shown(screen) == [("ovos.common_play.webplayer", FILM.replace("{at}", "5"))] and screen.events == [E.TRACK_START]
+
+
+def test_a_game_takes_the_screen(screen):
+    stops = []
+    screen.bus.on("ovos.common_play.stop", stops.append)
+    play(screen, FILM)
+    screen.pause()
+    page_from(screen, "game", True)
+    assert not stops                                         # paused: it isn't on the screen
+    screen.resume()
+    page_from(screen, "game", True)
+    assert len(stops) == 1
+
+
+def told(b, kind):
+    heard = []
+    b.bus.on(f"ovos.webplayer.{kind}", lambda m: heard.append(m.data["address"]))
+    return heard
+
+
+def test_shown_elsewhere(screen):
+    """The skill has sent it to another screen: here it plays without a page, and the skill hears of pause and stop."""
+    asked = owner(screen, {"elsewhere": True, "skill_id": "tv.x"})
+    paused, resumed, closed = (told(screen, k) for k in ("paused", "resumed", "closed"))
+    play(screen, OURS)
+    screen.lower_volume()
+    screen.restore_volume()
+    assert not resumed and screen.events == [E.TRACK_START]
+    screen.clock[0] += 9
+    screen.pause()
+    screen.clock[0] += 9
+    assert screen.get_track_position() == 9000
+    screen.resume()
+    screen.stop()
+    assert paused == resumed == closed == [OURS] and len(asked) == 1 and not shown(screen)
+
+
+def test_another_page_for_it(screen):
+    asked = owner(screen, {"html": "<p>1", "skill_id": "tv.x"}, {"html": "<p>2", "skill_id": "tv.x"})
+    play(screen, OURS)
+    shown(screen)
+    screen.clock[0] += 7
+    screen.bus.emit(Message("ovos.webplayer.changed", {"address": OURS}))
+    assert asked[-1] == (OURS, 7) and shown(screen) == [("tv.x", "<p>2")] and screen.events == [E.TRACK_START]
