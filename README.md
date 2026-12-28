@@ -99,56 +99,10 @@ ovos-media loads it without configuration; to set it up by name:
 
 `enable_mpris: false`: MPRIS needs D-Bus, which a browser does not have.
 
-### Video: the screen
+### Video
 
-A third player, `ovos-media-video-plugin-screen` (entry point `opm.media.video`), plays videos on the screen: the
-GUI client plays them, as mycroft-gui's media service does. It sends mycroft-gui's `gui.player.media.service.play`
-{track, mime}, pause, resume and stop, and puts up OCP's pages (Home, `OVOSVideoPlayer`, `PlaylistView`) with the
-video's title. The screen answers with `…sync.status` {state} and `…current.media.status` {status}, which become
-ovos-media's TRACK_START, PAUSED, RESUMED, END_OF_MEDIA and ERROR, and asks for the title with `…get.meta`.
-[ovos-gui-web](https://github.com/emkay-voice/ovos-gui-web) plays them in a `<video>`; so does mycroft-gui's own media
-service. It is the MediaBackend v2 heir of ovos-media-plugin-qt5's video player, which ovos-media 4 no longer loads.
-
-```json
-{
-  "media": {
-    "video_players": {"screen": {"module": "ovos-media-video-plugin-screen"}},
-    "preferred_video_services": ["screen"]
-  }
-}
-```
-
-### Video that is a web page
-
-Some stations only let others show them in their own player, which is a web page. For OCP that is still a video, with an
-address that starts with `webplayer//`, and the screen shows it. A media provider or a skill gives OCP a video at
-
-- `webplayer//https://…` – a page that is shown as it is. `{at}` in the address becomes the seconds seen so far, so it can go
-  on after a pause.
-- `webplayer//<anything else>`, such as `webplayer//tv/archive/space` – a page a skill knows. The screen asks on the bus each
-  time it needs one, and the skill answers:
-
-```
-ovos.webplayer.page.get           {address, at}
-ovos.webplayer.page.get.response  {html or url, skill_id, seconds}   a page. skill_id: whose it is, so taps on it go there.
-                                                                     seconds: how long it lasts, then the screen asks again
-                                  {elsewhere: true, skill_id}        the skill shows it on another screen: nothing here, but
-                                                                     "pause" and "stop" are about it
-                                  {ended: true}                      there is no more: OCP goes on with its next
-                                  {error: "…"}                       it can't be shown
-ovos.webplayer.ended              {address}                          from the skill: it is over before that
-ovos.webplayer.changed            {address}                          from the skill: ask again, there is another page for it
-ovos.webplayer.paused, .resumed, .closed   {address}                 to the skill
-```
-
-Answer with `message.response(…)`, since the screen looks for its own question in the context, and within five seconds.
-
-"Pause", "resume", "next" and "stop" work as for any video. Nobody can hear from such a page what it does, so what the screen
-asked for is what it tells OCP. It can't be turned down either: when somebody talks to the assistant it leaves the screen, and
-comes back where it was; the skill's own words are heard over it. Another skill's page is waited for, and one that keeps the
-screen, such as a game, stops the video.
-
-On a device without this screen, OCP says that it can't play it.
+Videos on the screen are played by the sibling, [ovos-video-plugin-browser](https://github.com/emkay-voice/ovos-video-plugin-browser).
+It was part of this package until 0.4.0; the player's name in the settings, `ovos-media-video-plugin-screen`, is the same.
 
 ## Without the control panel
 
